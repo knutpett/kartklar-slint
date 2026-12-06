@@ -1,0 +1,72 @@
+import { Button, LineEdit, ScrollView, VerticalBox, HorizontalBox, AboutSlint } from "std-widgets.slint";
+
+component SelectableText inherits TextInput {
+    read-only: true;
+    single-line: false;
+    wrap: word-wrap;
+    font-size: 16px;
+}
+
+export component AppWindow inherits Window {
+    title: "Kartklar / Slint";
+    preferred-width: 393px;
+    preferred-height: 852px;
+    in-out property <string> input: "59,54806° N, 9,81357° Ø";
+    in property <string> decimal;
+    in property <string> minutes;
+    in property <string> seconds;
+    in property <string> error;
+    private property <bool> about: false;
+    callback convert(string);
+
+    VerticalBox {
+        padding: 16px;
+        spacing: 12px;
+        HorizontalBox {
+            SelectableText { text: root.about ? "Om Kartklar" : "Kartklar / Slint"; font-size: 28px; }
+            Button { text: root.about ? "Tilbake" : "Om"; clicked => { root.about = !root.about; } }
+        }
+        if !root.about: ScrollView {
+            VerticalBox {
+                spacing: 12px;
+                SelectableText { text: "Lim inn posisjonen fra Hvor er."; }
+                LineEdit {
+                    text <=> root.input;
+                    placeholder-text: "59,54806° N, 9,81357° Ø";
+                    edited(value) => { root.convert(value); }
+                }
+                if root.error != "": SelectableText { text: root.error; }
+                if root.error == "": VerticalBox {
+                    spacing: 12px;
+                    SelectableText { text: "Desimalgrader"; }
+                    decimal-value := SelectableText { text: root.decimal; }
+                    Button {
+                        text: "Kopier desimalgrader";
+                        clicked => { decimal-value.focus(); decimal-value.select-all(); decimal-value.copy(); }
+                    }
+                    SelectableText { text: "Grader og desimalminutter"; }
+                    minute-value := SelectableText { text: root.minutes; }
+                    Button {
+                        text: "Kopier grader og minutter";
+                        clicked => { minute-value.focus(); minute-value.select-all(); minute-value.copy(); }
+                    }
+                    SelectableText { text: "Grader, minutter og sekunder"; }
+                    second-value := SelectableText { text: root.seconds; }
+                    Button {
+                        text: "Kopier grader, minutter og sekunder";
+                        clicked => { second-value.focus(); second-value.select-all(); second-value.copy(); }
+                    }
+                    SelectableText { text: "Breddegrad først. Øst skrives E."; }
+                }
+            }
+        }
+        if root.about: ScrollView {
+            VerticalBox {
+                spacing: 12px;
+                SelectableText { text: "C++-logikk, Slint-GUI. Ingen posisjoner lagres eller sendes over nettet."; }
+                SelectableText { text: "Koordinatene forutsettes å være WGS84. Dette er et separat rammeverksforsøk."; }
+                AboutSlint { }
+            }
+        }
+    }
+}

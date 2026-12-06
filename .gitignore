@@ -1,0 +1,9 @@
+/build*/
+/external/
+/.downloads/
+/.qtcreator/
+CMakeUserPresets.json
+*.user*
+*.p8
+*.p12
+*.mobileprovision
